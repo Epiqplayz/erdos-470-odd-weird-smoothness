@@ -2,10 +2,13 @@ cff-version: 1.2.0
 message: "If you use this research, code, or proof certificates, please cite it as below."
 title: "Unconditional 43-Smooth Exclusion and Structural Obstructions for Odd Weird Numbers (Erdős Problem #470)"
 authors:
-  - name: "Nawaf"
+  - given-names: Nawaf
+    family-names: Mujtaba
+doi: 10.5281/zenodo.24589881
 date-released: "2026-11-26"
 version: "1.0.0"
 license: MIT
+repository-code: "https://github.com/Epiqplayz/erdos-470-odd-weird-smoothness"
 keywords:
   - "Erdős Problem 470"
   - "odd weird numbers"
