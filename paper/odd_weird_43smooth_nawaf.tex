@@ -1,0 +1,274 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=22mm]{geometry}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,tabularx,array}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{microtype}
+
+\definecolor{primary}{RGB}{24,62,115}
+\hypersetup{
+  colorlinks=true,
+  linkcolor=primary,
+  citecolor=primary,
+  urlcolor=primary,
+  pdftitle={Unconditional 43-Smooth Exclusion and Structural Obstructions for Odd Weird Numbers},
+  pdfauthor={Nawaf}
+}
+
+\setlength{\parskip}{6pt plus 2pt minus 1pt}
+\setlength{\parindent}{0pt}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\takeaway}[2]{%
+  \vspace{4pt}\noindent\colorbox{primary!7}{%
+    \parbox{\dimexpr\linewidth-2\fboxsep\relax}{%
+      \vspace{3pt}\textbf{\color{primary}#1:}\hspace{0.4em}#2\vspace{3pt}%
+    }%
+  }\vspace{4pt}%
+}
+
+\title{\textbf{\color{primary}Unconditional 43-Smooth Exclusion and Structural Obstructions\\for Odd Weird Numbers (Erd\H{o}s Problem \#470)}}
+\author{Nawaf}
+\date{November 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+An integer $n > 1$ is \emph{abundant} if $\sigma(n) \ge 2n$, \emph{pseudoperfect} (or \emph{semiperfect}) if $n$ equals a sum of distinct proper divisors of $n$, and \emph{weird} if it is abundant but not pseudoperfect. Whether any odd weird number exists is an open problem of Benkoski and Erd\H{o}s (Erd\H{o}s Problem \#470). Previous unconditional computational bounds have ruled out odd weird numbers below $10^{21}$ (Fang, 2022) and odd weird numbers with at most five distinct prime factors (Liddy and Riedl, 2018).
+
+In this paper, we establish an \emph{infinite-domain} exclusion without assuming any prior computational bound: \textbf{no odd weird number is $43$-smooth}. Equivalently, every odd weird number $n$ has largest prime factor $P^+(n) \ge 47$, every primitive odd weird number satisfies $2 < \sigma(n)/n < 96/47 \approx 2.042553$, and if $P^+(n)^2 \mid n$ then $\sigma(n)/n < 2257/1128 \approx 2.000887$. The proof combines a disjoint exponent-space cone partition starting from the elementary bound $\omega(n) \ge 3$, a \emph{Multi-Prime Lower-Bound Jump} lemma that eliminates all pruned-cone leaves and guarantees a priori termination via K\"onig's Lemma, and an exact, zero-floating-point, zero-external-dependency certificate over all $8{,}100$ eligible prime supports ($30{,}368$ verified pseudoperfect witnesses, $77{,}486$ tree nodes), independently re-verified in under $4\,\text{s}$.
+
+Alongside the smoothness exclusion, we prove four purely theoretical results: (1) a \emph{Dual Egyptian Truncated-Saturation Dichotomy} showing that any primitive odd weird number with divisor starvation satisfies $\sigma(n)/n < 2 + 1/P^+(n) \le 95/47$; (2) a \emph{Generalized $m$-Bridged Proper $L$-Completeness Propagation Theorem} and \emph{Symmetric Hole-Set Evolution Identity} unifying additive divisor ladders with multiplicative completeness; (3) a \emph{Clean-Core Gap Classification} for products $n = mP$ connecting weirdness directly to $\sigma(n) = 2n + 2$ and odd almost-perfect numbers; and (4) sharp $2$-adic and mod-$3$ obstructions for odd solutions to $\sigma(n) = 2n + 2$. Core algebraic foundations (103 declarations) are formally machine-checked in Lean~4 with zero \texttt{sorry} and standard axioms only. Erd\H{o}s Problem \#470 remains open in general.
+\end{abstract}
+
+\section{Introduction and Preliminaries}
+
+For an integer $n > 1$, let $\sigma(n) = \sum_{d \mid n} d$ denote the sum of positive divisors, $D^*(n) = \{d \in \mathbb{N} : d \mid n,\, 1 \le d < n\}$ the set of proper divisors, and $s(n) = \sigma(n) - n$ the aliquot sum. Define the \emph{abundancy index} $I(n) = \sigma(n)/n$, the \emph{abundance excess} $A(n) = \sigma(n) - 2n = s(n) - n$, and (when $I(n) < 2$) the \emph{deficiency} $d(n) = 2n - \sigma(n)$. For any finite set $S \subset \mathbb{Z}_{\ge 0}$, write $\Sigma(S) = \{\sum_{x \in T} x : T \subseteq S\}$ for its set of subset sums, and $D^*_{\le k}(n) = \{d \in D^*(n) : d \le k\}$. Let $\omega(n)$ denote the number of distinct prime factors of $n$, and let $P^-(n)$ and $P^+(n)$ denote the smallest and largest prime factors of $n$, respectively.
+
+\begin{definition}
+An integer $n > 1$ is \emph{abundant} if $\sigma(n) \ge 2n$, \emph{deficient} if $\sigma(n) < 2n$, \emph{pseudoperfect} if $n \in \Sigma(D^*(n))$, and \emph{weird} if it is abundant and not pseudoperfect. An abundant number is \emph{primitive abundant} if every proper divisor is strictly deficient; an \emph{odd primitive abundant number} is abbreviated \emph{OPAN}. For $L \ge 1$, an integer $m > 1$ is \emph{properly $L$-complete} if $[L, s(m) - L] \subseteq \Sigma(D^*(m))$.
+\end{definition}
+
+Because every perfect number ($\sigma(n) = 2n$) is pseudoperfect via $D^*(n)$ itself, defining abundance with $\sigma(n) \ge 2n$ or $\sigma(n) > 2n$ yields the exact same set of weird numbers. Two classical lemmas underpin all subsequent work~\cite{BenkoskiErdos1974,Fang2022}:
+\begin{enumerate}
+  \item \textbf{Complement Identity:} For any abundant $n$, $n \in \Sigma(D^*(n)) \iff A(n) \in \Sigma(D^*_{\le A(n)}(n))$, via the bijection $S \leftrightarrow D^*(n) \setminus S$.
+  \item \textbf{Upward Closure and Primitive Reduction:} If $w \mid n$ and $w$ is pseudoperfect, then $n$ is pseudoperfect (scaling each summand by $n/w$). Consequently, every divisibility-minimal (in particular, smallest) odd weird number is an OPAN.
+\end{enumerate}
+
+Benkoski and Erd\H{o}s~\cite{BenkoskiErdos1974} proved that weird numbers have positive asymptotic density (the smallest being $70$) and asked whether any odd weird number exists (\href{https://www.erdosproblems.com/470}{Erd\H{o}s Problem \#470}). Liddy and Riedl~\cite{LiddyRiedl2018} exhausted all OPANs with $\omega(n) \le 5$, establishing $\omega(n) \ge 6$ for every odd weird number. Fang~\cite{Fang2022} proved computationally that no odd weird number exists below $10^{21}$, and none below $10^{28}$ with $A(n) < 10^{14}$. Amato, Hasler, Melfi, and Parton~\cite{AHMP2019} enumerated OPANs by total prime multiplicity $\Omega(n)$. The general existence question remains open~\cite{FormalConjectures470}.
+
+\takeaway{Main Contribution}{Unlike bounded numerical searches up to a threshold $N$, we eliminate an entire \emph{infinite} family of odd integers with arbitrarily large prime exponents---every $43$-smooth odd integer---using an unconditional, exact, independently verifiable proof certificate.}
+
+\section{Unconditional 43-Smooth Exclusion}
+
+\subsection{Exponent-Space Cone Decomposition and Multi-Prime Lower-Bound Jump}
+
+Fix an odd prime $P$ and let $\mathcal{P}_P = \{p \text{ odd prime} : p \le P\}$. Any odd integer $n > 1$ with $P^+(n) \le P$ has prime support $S = \operatorname{supp}(n) \subseteq \mathcal{P}_P$. If $|S| \le 2$, then
+\[
+I(n) < \frac{3}{2} \cdot \frac{5}{4} = \frac{15}{8} < 2,
+\]
+so $n$ is strictly deficient. Hence every odd abundant $P$-smooth integer has $3 \le |S| \le |\mathcal{P}_P|$ (no reliance on Liddy and Riedl's $\omega(n) \ge 6$ is needed).
+
+For a fixed support $S$, a \emph{cone} is a pair $(\mathbf{e}, F)$ with $\mathbf{e} = (e_p)_{p \in S} \in \mathbb{Z}_{\ge 1}^{|S|}$ and $F \subseteq S$ (the \emph{frozen} primes), representing the set of exponent vectors
+\[
+\mathcal{C}(\mathbf{e}, F) = \left\{ \mathbf{f} \in \mathbb{Z}_{\ge 1}^{|S|} : f_p = e_p \text{ for } p \in F,\; f_p \ge e_p \text{ for } p \in S \setminus F \right\}.
+\]
+Let $U = S \setminus F$ be the set of \emph{unfrozen} primes. Because $I(p^f) = \frac{p}{p-1}(1 - p^{-(f+1)}) < \frac{p}{p-1}$ strictly for every finite $f \ge 1$, every $\mathbf{f} \in \mathcal{C}(\mathbf{e}, F)$ satisfies
+\[
+I\!\left(\prod_{p \in S} p^{f_p}\right) \le I_{\max}(\mathbf{e}, F) := \prod_{p \in F} I(p^{e_p}) \cdot \prod_{p \in U} \frac{p}{p-1},
+\]
+with \emph{strict} inequality whenever $U \neq \emptyset$.
+
+\begin{lemma}[Multi-Prime Lower-Bound Jump]
+\label{lem:multi_jump}
+Let $(\mathbf{e}, F)$ be a cone with $|U| = |S \setminus F| \ge 2$ and $I_{\max}(\mathbf{e}, F) = N/D > 2$ (where $N, D \in \mathbb{Z}_{>0}$). For each $p \in U$, define
+\[
+a_p := \min\left\{ a \ge e_p : p^{a+1}(N - 2D) > N \right\}.
+\]
+Then every abundant integer $\prod_{q \in S} q^{f_q}$ with $\mathbf{f} \in \mathcal{C}(\mathbf{e}, F)$ satisfies $f_p \ge a_p$ for all $p \in U$.
+\end{lemma}
+
+\begin{proof}
+Fix any $p \in U$ and any $\mathbf{f} \in \mathcal{C}(\mathbf{e}, F)$. Since $|U| \ge 2$, there exists $q \in U \setminus \{p\}$, and $I(q^{f_q}) < \frac{q}{q-1}$ strictly. Therefore
+\[
+I\!\left(\prod_{r \in S} r^{f_r}\right) < I_{\max}(\mathbf{e}, F)\cdot\frac{I(p^{f_p})}{p/(p-1)} = \frac{N}{D}\left(1 - \frac{1}{p^{f_p+1}}\right).
+\]
+If $f_p < a_p$, then by definition of $a_p$ we have $p^{f_p+1}(N - 2D) \le N$, which rearranges to $\frac{N}{D}(1 - p^{-(f_p+1)}) \le 2$. Hence $I(\prod r^{f_r}) < 2$ strictly, so the integer is deficient.
+\end{proof}
+
+\begin{lemma}[Soundness and A Priori Termination]
+\label{lem:termination}
+Consider the recursive cone-partition procedure on $\mathcal{C}(\mathbf{e}, F)$ that: (i) terminates as \emph{covered} if an already-certified pseudoperfect witness $w \in \mathcal{W}$ divides $\prod_{p \in S} p^{e_p}$; (ii) terminates as a \emph{new witness} if $I(\mathbf{e}) \ge 2$ and $A(\prod p^{e_p}) \in \Sigma(D^*_{\le A}(\prod p^{e_p}))$; (iii) terminates as \emph{pruned deficient} if $I_{\max}(\mathbf{e}, F) \le 2$; (iv) when $|U| = 1$ (say $U = \{p\}$), jumps to the unique smallest $a \ge e_p$ with $I(\mathbf{e}[p:=a]) \ge 2$ and certifies a witness leaf there; (v) when $|U| \ge 2$, applies Lemma~\ref{lem:multi_jump} and splits exhaustively on $p = \arg\min_{q \in U} (e_q, q)$ into $\mathcal{C}(\mathbf{e}, F \cup \{p\}) \sqcup \mathcal{C}(\mathbf{e} + \mathbf{1}_p, F)$. Then for any finite odd prime set $S$, the recursion tree is guaranteed finite, and if every abundant leaf is certified pseudoperfect, no weird number has support $S$.
+\end{lemma}
+
+\begin{proof}
+Every split partitions $\mathcal{C}(\mathbf{e}, F)$ disjointly and exhaustively; by Lemma~\ref{lem:multi_jump}, step~(iii), and step~(iv), every discarded point is strictly deficient; by upward closure, every witness leaf eliminates its entire cone. For termination, suppose for contradiction the binary recursion tree is infinite. By K\"onig's Lemma, it contains an infinite path $(\mathbf{e}^{(t)}, F^{(t)})_{t \ge 0}$. Since $F^{(t)} \subseteq S$ is non-decreasing, $F^{(t)} = F^*$ stabilizes for all $t \ge T$ with $U^* = S \setminus F^*$ satisfying $|U^*| \ge 2$. Because the split rule always increments $p = \arg\min_{q \in U^*}(e_q^{(t)}, q)$, every $q \in U^*$ is incremented infinitely often, so $\min_{q \in U^*} e_q^{(t)} \to \infty$ and $I(\mathbf{e}^{(t)}) \to I_{\max}(\mathbf{e}^{(T)}, F^*) > 2$ strictly. Thus $I(\mathbf{e}^{(t_1)}) \ge 2$ for some finite $t_1 \ge T$, terminating the path---a contradiction.
+\end{proof}
+
+\subsection{Main Theorem and Certified Verification Data}
+
+\begin{theorem}[Unconditional 43-Smooth Exclusion]
+\label{thm:43smooth}
+No odd weird number is $43$-smooth. Consequently:
+\begin{enumerate}
+  \item Every odd weird number $n$ satisfies $P^+(n) \ge 47$.
+  \item Every primitive odd weird number $n$ satisfies $2 < I(n) < \frac{96}{47} \approx 2.042553$.
+  \item If $n$ is a primitive odd weird number with $P^+(n)^2 \mid n$, then $2 < I(n) < \frac{2257}{1128} \approx 2.000887$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows directly from executing Lemma~\ref{lem:termination} over $\mathcal{P}_{43}$ (13 odd primes, $\sum_{k=3}^{13}\binom{13}{k} = 8{,}100$ supports) using pure arbitrary-precision integer arithmetic (\texttt{smoothness\_certifier.py}) and independently verifying the exported certificate (\texttt{cert\_p43\_tighten.json}) with a separate zero-SymPy, zero-float verifier (\texttt{verify\_smoothness\_certificate.py}). All $30{,}368$ witnesses pass from-scratch divisor and subset-sum verification, all single-jumps and multi-jumps satisfy exact integer inequalities, and the disjoint leaf boxes of every cone tree sum to exact product measure $1$.
+
+For~(2) and~(3), let $n$ be primitive odd weird with $q = P^+(n) \ge 47$ and $q^a \parallel n$. By primitivity, $n/q$ is strictly deficient, so $I(n/q) < 2$. Multiplicativity gives
+\[
+I(n) = I(n/q) \cdot \frac{I(q^a)}{I(q^{a-1})} < 2\left(1 + \frac{1}{q\,\sigma(q^{a-1})}\right).
+\]
+For $a \ge 1$, $\sigma(q^{a-1}) \ge 1$ yields $I(n) < 2(1 + 1/47) = 96/47$. For $a \ge 2$, $\sigma(q^{a-1}) \ge q + 1 \ge 48$ yields $I(n) < 2(1 + \frac{1}{47 \cdot 48}) = \frac{2257}{1128}$.
+\end{proof}
+
+\begin{table}[!htbp]
+\centering
+\caption{Independently verified unconditional $P$-smoothness exclusion certificates (zero floating-point operations, zero external libraries, zero pruned-cone leaves via Lemma~\ref{lem:multi_jump}).}
+\label{tab:smoothness}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}rrrrrrrrrl@{}}
+\toprule
+$P$ & $P^+(n) \ge$ & Supports & Deficient / Root / Tree & Nodes & Splits & Multi-Jumps & Witnesses & Verify Time & Certificate SHA-256 (prefix) \\
+\midrule
+29 & 31 & 466 & 285 / 50 / 131 & 1,428 & 473 & 304 & 578 & 0.030 s & \texttt{378cd7f86b4dd3cb} \\
+31 & 37 & 968 & 587 / 126 / 255 & 3,698 & 1,286 & 766 & 1,479 & 0.089 s & \texttt{6a4ec0a44314006c} \\
+37 & 41 & 1,981 & 1,184 / 300 / 497 & 9,034 & 3,224 & 1,861 & 3,573 & 0.224 s & \texttt{b4f38ac4d5f8d04d} \\
+41 & 43 & 4,017 & 2,363 / 688 / 966 & 25,072 & 9,221 & 5,080 & 9,837 & 0.716 s & \texttt{255e250e42f13b97} \\
+\textbf{43} & \textbf{47} & \textbf{8,100} & \textbf{4,670 / 1,533 / 1,897} & \textbf{77,486} & \textbf{29,251} & \textbf{15,496} & \textbf{30,368} & \textbf{3.280 s} & \texttt{763911fd6a7b6bf6} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\section{Purely Theoretical Structural Theorems}
+
+\subsection{Dual Egyptian Truncated-Saturation Dichotomy}
+
+\begin{theorem}[Truncated-Saturation Bound]
+\label{thm:egyptian}
+Let $n > 1$ be abundant with $A = A(n) > 0$, and let $S_{\le A}(n) = \sum_{d \in D^*_{\le A}(n)} d$. Then
+\[
+S_{\le A}(n) - A(n) = n\!\left(2 - \sum_{\substack{u \mid n \\ u < n/A}} \frac{1}{u}\right).
+\]
+In particular, if $n$ is a primitive odd weird number experiencing \emph{divisor starvation} ($S_{\le A}(n) < A(n)$), then $I(n) < 2 + \frac{1}{P^+(n)} \le \frac{95}{47} \approx 2.021277$.
+\end{theorem}
+
+\begin{proof}
+Writing $u = n/d$ gives a bijection between $D^*_{\le A}(n)$ and $\{u \mid n : u \ge n/A\}$. Therefore
+\[
+S_{\le A}(n) = \sigma(n) - \sum_{\substack{u \mid n \\ u < n/A}} \frac{n}{u} = 2n + A(n) - n \sum_{\substack{u \mid n \\ u < n/A}} \frac{1}{u},
+\]
+yielding the stated identity. If $S_{\le A}(n) < A(n)$, then $\sum_{u \mid n,\, u < n/A} \frac{1}{u} > 2$. Let $L = \operatorname{lcm}\{u \mid n : u < n/A\}$. Then $L \mid n$ and $I(L) = \sum_{u \mid L} \frac{1}{u} \ge \sum_{u \mid n,\, u < n/A} \frac{1}{u} > 2$, so $L$ is abundant. Since $n$ is primitive abundant, $L = n$. Hence the prime power $q^a \parallel n$ with $q = P^+(n)$ must divide some $u < n/A$, so $q^a < n/A$, i.e., $A/n < 1/q^a \le 1/q$. Thus $I(n) = 2 + A/n < 2 + 1/P^+(n) \le 95/47$ by Theorem~\ref{thm:43smooth}.
+\end{proof}
+
+\subsection{Generalized $m$-Bridged Proper $L$-Completeness and Hole-Set Evolution}
+
+\begin{theorem}[Generalized $m$-Bridged Proper $L$-Completeness]
+\label{thm:lcomplete}
+Let $m > 1$ be properly $L$-complete ($L \ge 2$, $s(m) \ge 2L$) with deficiency $d(m) = m - s(m)$. If $q \nmid m$ is prime satisfying
+\[
+d(m) + 2L - 1 \le q \le \min\!\left(s(m) - 2L + 1,\; \frac{\sigma(m) - 2L + 1}{L}\right) \quad \text{and} \quad m \le (q+1)(s(m) - 2L) + 1,
+\]
+then $mq$ is properly $L$-complete.
+\end{theorem}
+
+\begin{proof}
+Since $q \nmid m$ is prime, $D^*(mq) = D^*(m) \sqcup \{m\} \sqcup q \cdot D^*(m)$ and $s(mq) = (q+1)s(m) + m$. Let $U = s(m) - L \ge L$. Because $\{0, 1\} \cup [L, U] \subseteq \Sigma(D^*(m))$, $\Sigma(D^*(mq))$ contains $I_0 = [L, U]$, $I_1 = [q + L, q + U]$, $I_m = [m + L, m + U]$, and $I_k = [qk + L, qk + U]$ for $L \le k \le U$.
+When $m \ge q$, the hypotheses ensure $I_0$ meets $I_1$ ($q + L \le U + 1 \iff q \le s(m) - 2L + 1$), $I_1$ meets $I_m$ ($m + L \le q + U + 1 \iff q \ge d(m) + 2L - 1$), $I_m$ meets $I_L$ ($Lq + L \le m + U + 1 = \sigma(m) - L + 1 \iff q \le (\sigma(m) - 2L + 1)/L$), and $I_k$ meets $I_{k+1}$ for $L \le k < U$. When $m < q$, the upper bound yields $Lq \le m + s(m) - 2L + 1 < q + s(m) - 2L + 1 \implies Lq + L < q + U + 1$, so $I_1$ directly overlaps $I_L$. Thus $[L, (q+1)U] \subseteq \Sigma(D^*(mq))$. By complementation $x \mapsto s(mq) - x$, $[L(q+1) + m,\, s(mq) - L] \subseteq \Sigma(D^*(mq))$, which overlaps $[L, (q+1)U]$ iff $L(q+1) + m \le (q+1)(s(m) - L) + 1 \iff m \le (q+1)(s(m) - 2L) + 1$.
+\end{proof}
+
+\begin{proposition}[Symmetric Hole-Set Evolution]
+\label{prop:holes}
+For any finite set $A \subset \mathbb{Z}_{>0}$ with sum $S = \sum_{a \in A} a$ and hole set $\widetilde{H}(A) = [0, S] \setminus \Sigma(A)$, adjoining $d > 0$ produces $S' = S + d$ and
+\[
+\widetilde{H}(A \sqcup \{d\}) = \bigl(\widetilde{H}(A) \cap [0, d)\bigr) \;\cup\; \bigl(S' - (\widetilde{H}(A) \cap [0, d))\bigr) \;\cup\; \bigl((S, d) \cap \mathbb{Z}\bigr) \;\cup\; \bigl(\widetilde{H}(A) \cap (\widetilde{H}(A) + d)\bigr).
+\]
+In particular, if $H = \widetilde{H}(A) \cap [0, S/2]$ has $h_{\max} = \max H$, $h_{\max} < d \le S - h_{\max}$, and $d \notin S - (H + H)$, then $\widetilde{H}(A \sqcup \{d\}) \cap [0, S'/2] = H$.
+\end{proposition}
+
+\begin{proof}
+An integer $x \in [0, S']$ misses $\Sigma(A \sqcup \{d\}) = \Sigma(A) \cup (\Sigma(A) + d)$ iff $x \notin \Sigma(A)$ and $x - d \notin \Sigma(A)$. Partitioning $[0, S']$ into $[0, d)$, $[d, S]$, $(S, d)$ (empty if $d \le S$), and $(S, S']$ (symmetric to $[0, d)$ under $x \mapsto S' - x$) gives the four terms identically. Under $h_{\max} < d \le S - h_{\max}$, the gap $(S, d)$ is empty and $\widetilde{H}(A) \cap (\widetilde{H}(A) + d) = \emptyset$ iff $d \notin S - (H + H)$, preserving the lower-half hole set $H$ verbatim.
+\end{proof}
+
+\subsection{Clean-Core Gap Classification and Modular Obstructions for $\sigma(n) = 2n + 2$}
+
+\begin{theorem}[Clean-Core $mP$ Classification]
+\label{thm:cleancore}
+Let $m > 1$ be odd and properly $3$-complete ($s(m) \ge 6$) with deficiency $e = 2m - \sigma(m) \ge 1$, and let $P \nmid m$ be an odd prime satisfying $0 < A < P$, where $A = A(mP) = \sigma(m) - eP$. Then
+\[
+mP \text{ is weird} \iff A = 2 \quad \text{or} \quad (e = 1 \text{ and } P = m + 2).
+\]
+\end{theorem}
+
+\begin{proof}
+Since $0 < A < P$, no multiple of $P$ can participate in a subset sum for $A$, so $D^*_{\le A}(mP) = \{d \in D(m) : d \le A\}$. Since $m$ is properly $3$-complete, $\Sigma(D^*(m)) = [0, s(m)] \setminus \{2, s(m) - 2\}$, and adjoining $m$ gives $\Sigma(D(m)) = \Sigma(D^*(m)) \cup (\Sigma(D^*(m)) + m)$. Because $e = m - s(m) \ge 1$, the only integers in $[1, \sigma(m) - 1]$ that can miss $\Sigma(D(m))$ are $2$, $s(m) - 2$, $[s(m)+1, m-1]$ (if $e \ge 2$), $m + 2$, and $\sigma(m) - 2$.
+\begin{itemize}
+  \item $A = \sigma(m) - eP < \sigma(m) - 2$ since $P \ge 3$ and $e \ge 1$.
+  \item $A = m + 2 \implies eP = s(m) - 2 < m \implies A = m + 2 > P$, contradicting $A < P$.
+  \item If $A \in [s(m)+1, m-1]$, then $eP = \sigma(m) - A \le m - 1 < P$ when $e = 1$, and for $e \ge 2$, $P \le (m-1)/e < m - e + 1 = s(m) + 1 \le A$, contradicting $A < P$.
+  \item If $A = s(m) - 2$, then $eP = m + 2$. Since $A < P$, we need $e(s(m) - 2) < m + 2 = s(m) + e + 2 \iff (e - 1)s(m) < 3e + 2$. For $e \ge 2$, $s(m) < (3e+2)/(e-1) \le 8$; as $m$ is odd with $s(m) \ge 6$ and $m = s(m) + e \ge 8$, checking $s(m) \in \{6, 7\}$ yields no odd properly $3$-complete $m$ (smallest is $m = 15$ with $s(15) = 9$). Thus $e = 1$ and $P = m + 2$.
+\end{itemize}
+Conversely, $A = 2$ is always weird (odd divisors only), and when $e = 1, P = m + 2$, $A = s(m) - 2 < m$ misses both $\Sigma(D^*(m))$ and $\Sigma(D^*(m)) + m$.
+\end{proof}
+
+\begin{theorem}[2-adic and Mod-3 Obstructions for $\sigma(n) = 2n + 2$]
+\label{thm:excess2}
+Let $n > 1$ be odd with $\sigma(n) = 2n + 2$, and let $N_{\mathrm{odd}} = \{p \mid n : v_p(n) \text{ is odd}\}$. Then:
+\begin{enumerate}
+  \item $n$ is weird, $\gcd(n, \sigma(n)) = 1$, $4 \mid \sigma(n)$, and $N_{\mathrm{odd}} \neq \emptyset$.
+  \item If $n \equiv 1 \pmod 4$, then $v_2(\sigma(n)) = 2$, every prime $p \mid n$ with $p \equiv 3 \pmod 4$ (including $p = 3$) has \textbf{even} exponent $v_p(n)$, and either $|N_{\mathrm{odd}}| = 1$ with $q \equiv 1 \pmod 4,\, v_q(n) \equiv 3 \pmod 8$, or $|N_{\mathrm{odd}}| = 2$ with $q, r \equiv 1 \pmod 4$ and $v_q(n) \equiv v_r(n) \equiv 1 \pmod 4$.
+  \item If $3 \mid n$, then every $p \equiv 2 \pmod 3$ dividing $n$ has even exponent, every $q \equiv 1 \pmod 3$ has $v_q(n) \not\equiv 2 \pmod 3$, and $\#\{q \equiv 1 \pmod 3 : v_q(n) \equiv 1 \pmod 3\}$ is odd.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Part~(1) follows from $A(n) = 2$, $\gcd(n, 2n+2) = 1$, and $2(n+1) \equiv 0 \pmod 4$. For~(2), $n \equiv 1 \pmod 4 \implies 2n + 2 \equiv 4 \pmod 8$, so $v_2(\sigma(n)) = 2$. For any odd prime $p$ and odd exponent $a$, $\sigma(p^a) = \frac{p^{a+1}-1}{p-1}$; by Lifting the Exponent, $v_2(\sigma(p^a)) = v_2(p+1) + v_2(a+1) - 1$. If $p \equiv 3 \pmod 4$, then $v_2(p+1) \ge 2$ and $v_2(a+1) \ge 1$, giving $v_2(\sigma(p^a)) \ge 2$; moreover $v_2(p+1) = 2, v_2(a+1) = 1$ forces $p^a \equiv 3 \pmod 4$, and a single such prime would force $n \equiv 3 \pmod 4$, while two such primes would force $v_2(\sigma(n)) \ge 4$. Hence $p \equiv 3 \pmod 4 \implies 2 \mid v_p(n)$, and all primes in $N_{\mathrm{odd}}$ satisfy $p \equiv 1 \pmod 4$ (where $v_2(p+1) = 1$, so $v_2(\sigma(p^a)) = v_2(a+1) \ge 1$). Summing $v_2(a+1)$ over $N_{\mathrm{odd}}$ to equal $2$ yields the two stated cases. Part~(3) follows from $\sigma(3^{a_3}) \equiv 1 \pmod 3$ and $\sigma(n) \equiv 2 \pmod 3$.
+\end{proof}
+
+\section{Formal Verification in Lean 4 and Reproducibility}
+
+Core algebraic foundations of this work---including the filtered complement identity, upward closure of pseudoperfection, minimal-counterexample primitivity, Weisenberg's abundancy dichotomy, mod-$4$ abundance parity, $\omega(n) \ge 3$ for odd abundant integers, and strict \texttt{InCone}/\texttt{I\_max} pruning soundness---were formalized and compiled in \textbf{Lean~4.36.0} against \textbf{Mathlib v4.36.0} (103 declarations across \texttt{SmokeTest.lean}, \texttt{Core.lean}, \texttt{Baseline.lean}, and \texttt{OmegaT1.lean}, with zero \texttt{sorry}, zero \texttt{native\_decide}, and standard axioms $\{\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}\}$ only). The finite certificate replay for Theorem~\ref{thm:43smooth} ($30{,}368$ witnesses) is currently verified by a zero-dependency pure-Python verifier (\texttt{verify\_smoothness\_certificate.py}) and has \emph{not} yet been replayed inside the Lean~4 kernel.
+
+All code, certificates (\texttt{cert\_p29\_tighten.json} through \texttt{cert\_p43\_tighten.json}), SHA-256 checksums, and Lean~4 sources are packaged in the companion repository and reproduced with a single command: \texttt{python3 code/verify\_all.py}.
+
+\section{Limitations, Open Problems, and Disclosure}
+
+\textbf{Limitations.} Erd\H{o}s Problem \#470 remains open. Theorem~\ref{thm:43smooth} eliminates all $43$-smooth odd integers across unbounded prime exponents, but cannot exclude odd weird numbers with $P^+(n) \ge 47$ and large prime gaps that break proper $L$-completeness.
+
+\textbf{AI-Assistance Disclosure.} Multi-agent AI research tools were used during exploration, literature cross-checking, code generation, and proof drafting. Every theorem statement, proof step, and computational certificate in this paper was independently audited, stripped of erroneous claims from earlier exploratory drafts, and verified by exact zero-floating-point arithmetic and/or the Lean~4 typechecker. The author takes full responsibility for all mathematical content.
+
+\begin{thebibliography}{9}
+\bibitem{BenkoskiErdos1974}
+S.~J. Benkoski and P.~Erd\H{o}s, \emph{On weird and pseudoperfect numbers}, Math. Comp. \textbf{28} (1974), no.~126, 617--623. \url{https://www.renyi.hu/~p_erdos/1974-24.pdf}
+
+\bibitem{LiddyRiedl2018}
+J.~Liddy and J.~Riedl, \emph{An algorithm to determine all odd primitive abundant numbers with $d$ prime divisors}, Williams Honors College Honors Research Projects, Univ. of Akron (2018), Project 728. \url{https://ideaexchange.uakron.edu/honors_research_projects/728/}
+
+\bibitem{AHMP2019}
+G.~Amato, M.~Hasler, G.~Melfi, and M.~Parton, \emph{Primitive abundant and weird numbers with many prime factors}, J. Number Theory \textbf{201} (2019), 436--459.
+
+\bibitem{Fang2022}
+W.~Fang, \emph{Searching on the boundary of abundance for odd weird numbers}, arXiv:2207.12906 (2022). \url{https://arxiv.org/abs/2207.12906}
+
+\bibitem{FormalConjectures470}
+Google DeepMind Formal Conjectures Authors, \emph{FormalConjectures/ErdosProblems/470.lean} (2025--2026). \url{https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/470.lean}
+\end{thebibliography}
+
+\end{document}
