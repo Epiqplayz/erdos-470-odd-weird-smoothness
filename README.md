@@ -1,5 +1,7 @@
 # Unconditional 43-Smooth Exclusion and Structural Obstructions for Odd Weird Numbers (Erdős Problem #470)
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24589881.svg)](https://doi.org/10.5281/zenodo.24589881)
+
 **Author:** Nawaf
 **Problem Status:** Erdős Problem #470 (*Does an odd weird number exist?*) remains **OPEN**. This repository presents independently verifiable partial mathematical theorems, exact computational certificates, and Lean 4 algebraic foundations.
 
