@@ -1,4 +1,4 @@
-MIT License
+Custom Permissive License (Modified MIT)
 
 Copyright (c) 2026 Nawaf
 
@@ -9,8 +9,15 @@ to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
 copies of the Software, and to permit persons to whom the Software is
 furnished to do so, subject to the following conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+2. Mandatory Attribution: Any person or entity using, modifying, distributing, 
+   or incorporating the Software (in whole or in part) into any project, product, 
+   or derivative work MUST give 100% full and clear credit to the original author, 
+   Nawaf. This credit must be visibly displayed in the project's documentation, 
+   source code headers, and any public-facing credits or "About" sections, 
+   clearly stating that the Software was created by Nawaf.
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
